@@ -1,0 +1,23 @@
+<nav class="taskflow-nav">
+  <div class="nav-container">
+    <a class="nav-brand" routerLink="/">
+      <span class="brand-icon">✦</span>
+      <span class="brand-text">TaskFlow</span>
+    </a>
+    <div class="nav-links">
+      <a routerLink="/tasks" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-link">
+        <span class="nav-icon">☰</span>
+        Tasks
+      </a>
+      <a routerLink="/tasks/new" routerLinkActive="active" class="nav-link nav-link-create">
+        <span class="nav-icon">＋</span>
+        New Task
+      </a>
+    </div>
+  </div>
+</nav>
+<main class="main-content">
+  <div class="container">
+    <router-outlet></router-outlet>
+  </div>
+</main>

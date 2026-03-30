@@ -1,0 +1,104 @@
+<!-- Stats Dashboard -->
+<div class="stats-row">
+  <div class="stat-card stat-total">
+    <div class="stat-icon">📋</div>
+    <div class="stat-info">
+      <span class="stat-value">{{ stats.total }}</span>
+      <span class="stat-label">Total Tasks</span>
+    </div>
+  </div>
+  <div class="stat-card stat-completed">
+    <div class="stat-icon">✅</div>
+    <div class="stat-info">
+      <span class="stat-value">{{ stats.completed }}</span>
+      <span class="stat-label">Completed</span>
+    </div>
+  </div>
+  <div class="stat-card stat-pending">
+    <div class="stat-icon">⏳</div>
+    <div class="stat-info">
+      <span class="stat-value">{{ stats.pending }}</span>
+      <span class="stat-label">Pending</span>
+    </div>
+  </div>
+</div>
+
+<!-- Search & Filters -->
+<div class="controls-row">
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" class="search-input" placeholder="Search tasks..."
+           [(ngModel)]="searchQuery" (input)="searchTasks()">
+  </div>
+  <div class="filter-pills">
+    <button class="pill" [class.active]="activeFilter === 'all'" (click)="filterTasks('all')">All</button>
+    <button class="pill" [class.active]="activeFilter === 'pending'" (click)="filterTasks('pending')">Pending</button>
+    <button class="pill" [class.active]="activeFilter === 'completed'" (click)="filterTasks('completed')">Done</button>
+    <button class="pill pill-high" [class.active]="activeFilter === 'high'" (click)="filterTasks('high')">🔴 High</button>
+    <button class="pill pill-medium" [class.active]="activeFilter === 'medium'" (click)="filterTasks('medium')">🟡 Medium</button>
+    <button class="pill pill-low" [class.active]="activeFilter === 'low'" (click)="filterTasks('low')">🟢 Low</button>
+  </div>
+</div>
+
+<!-- Error -->
+<div *ngIf="errorMessage" class="error-banner">
+  <span>⚠️</span> {{ errorMessage }}
+</div>
+
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-state">
+  <div class="loader"></div>
+  <p>Loading tasks...</p>
+</div>
+
+<!-- Task Cards -->
+<div class="task-grid" *ngIf="!isLoading">
+  <div class="task-card" *ngFor="let task of tasks; let i = index"
+       [class.completed]="task.isCompleted"
+       [style.animation-delay]="(i * 60) + 'ms'">
+
+    <div class="task-card-header">
+      <div class="task-checkbox" (click)="toggleCompletion(task)"
+           [class.checked]="task.isCompleted">
+        <span class="check-mark" *ngIf="task.isCompleted">✓</span>
+      </div>
+      <div class="task-meta">
+        <span class="priority-badge" [style.background]="getPriorityColor(task.priority) + '20'" [style.color]="getPriorityColor(task.priority)"
+              [style.border-color]="getPriorityColor(task.priority) + '40'">
+          {{ getPriorityLabel(task.priority) }}
+        </span>
+        <span *ngIf="task.category" class="category-tag">{{ task.category }}</span>
+      </div>
+    </div>
+
+    <div class="task-card-body">
+      <h3 class="task-title" [class.done]="task.isCompleted">{{ task.title }}</h3>
+      <p class="task-desc" *ngIf="task.description">{{ task.description }}</p>
+    </div>
+
+    <div class="task-card-footer">
+      <div class="task-dates">
+        <span class="date-label">{{ task.createdAt | date:'mediumDate' }}</span>
+        <span *ngIf="task.dueDate" class="due-badge" [class.overdue]="isOverdue(task)">
+          {{ getDaysUntilDue(task) }}
+        </span>
+      </div>
+      <div class="task-actions">
+        <a [routerLink]="['/tasks/edit', task.id]" class="action-btn edit-btn" title="Edit">
+          ✏️
+        </a>
+        <button (click)="deleteTask(task.id)" class="action-btn delete-btn" title="Delete">
+          🗑️
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Empty State -->
+<div *ngIf="!isLoading && tasks.length === 0 && !errorMessage" class="empty-state">
+  <div class="empty-icon">📝</div>
+  <h3>No tasks found</h3>
+  <p>Create your first task to get started!</p>
+  <a routerLink="/tasks/new" class="create-btn">＋ Create Task</a>
+</div>
