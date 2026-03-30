@@ -1,59 +1,107 @@
 @model IEnumerable<TaskManagement.Mvc.Models.TaskItemViewModel>
 
 @{
-    ViewData["Title"] = "Task List";
+    ViewData["Title"] = "Tasks";
+    var stats = ViewBag.Stats as TaskManagement.Mvc.Models.TaskStatsViewModel;
+    var activeFilter = ViewBag.ActiveFilter as string ?? "all";
+    var search = ViewBag.Search as string ?? "";
 }
 
-<div class="container mt-4">
-    <h2>Task Management (MVC Client)</h2>
-    <p class="text-muted">This page calls the Web API to fetch tasks.</p>
-
-    @if (ViewBag.Error != null)
-    {
-        <div class="alert alert-danger">
-            @ViewBag.Error
+<!-- Stats Dashboard -->
+@if (stats != null)
+{
+    <div class="stats-row">
+        <div class="stat-card stat-total">
+            <div class="stat-icon">📋</div>
+            <div class="stat-info">
+                <span class="stat-value">@stats.Total</span>
+                <span class="stat-label">Total Tasks</span>
+            </div>
         </div>
-    }
+        <div class="stat-card stat-completed">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+                <span class="stat-value">@stats.Completed</span>
+                <span class="stat-label">Completed</span>
+            </div>
+        </div>
+        <div class="stat-card stat-pending">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-info">
+                <span class="stat-value">@stats.Pending</span>
+                <span class="stat-label">Pending</span>
+            </div>
+        </div>
+    </div>
+}
 
-    <a href="http://localhost:4200" class="btn btn-primary mb-3">Go to Angular App</a>
-
-    <table class="table table-striped table-bordered">
-        <thead class="table-dark">
-            <tr>
-                <th>Title</th>
-                <th>Description</th>
-                <th>Status</th>
-                <th>Created At</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (Model != null && Model.Any())
-            {
-                foreach (var task in Model)
-                {
-                    <tr>
-                        <td>@task.Title</td>
-                        <td>@task.Description</td>
-                        <td>
-                            @if (task.IsCompleted)
-                            {
-                                <span class="badge bg-success">Completed</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-warning text-dark">Pending</span>
-                            }
-                        </td>
-                        <td>@task.CreatedAt.ToLocalTime().ToString("g")</td>
-                    </tr>
-                }
-            }
-            else
-            {
-                <tr>
-                    <td colspan="4" class="text-center">No tasks found. Create one from the Angular app!</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+<!-- Search & Filters -->
+<div class="controls-row">
+    <form method="get" asp-action="Index" class="search-form">
+        <input type="text" name="search" class="search-input" placeholder="🔍  Search tasks..." value="@search" />
+        <button type="submit" class="btn-search">Search</button>
+    </form>
+    <div class="filter-pills">
+        <a asp-action="Index" class="pill @(activeFilter == "all" ? "active" : "")">All</a>
+        <a asp-action="Index" asp-route-filter="pending" class="pill @(activeFilter == "pending" ? "active" : "")">Pending</a>
+        <a asp-action="Index" asp-route-filter="completed" class="pill @(activeFilter == "completed" ? "active" : "")">Done</a>
+        <a asp-action="Index" asp-route-filter="high" class="pill @(activeFilter == "high" ? "active" : "")">🔴 High</a>
+        <a asp-action="Index" asp-route-filter="medium" class="pill @(activeFilter == "medium" ? "active" : "")">🟡 Medium</a>
+        <a asp-action="Index" asp-route-filter="low" class="pill @(activeFilter == "low" ? "active" : "")">🟢 Low</a>
+    </div>
 </div>
+
+<!-- Error -->
+@if (ViewBag.Error != null)
+{
+    <div class="error-banner">⚠️ @ViewBag.Error</div>
+}
+
+<!-- Task List -->
+@if (Model != null && Model.Any())
+{
+    <div class="task-list">
+        @foreach (var task in Model)
+        {
+            <div class="task-card @(task.IsCompleted ? "completed" : "")">
+                <div class="task-status-dot @(task.IsCompleted ? "done" : "pending")"></div>
+                <div class="task-body">
+                    <div class="task-title-row">
+                        <h3 class="task-title @(task.IsCompleted ? "done" : "")">@task.Title</h3>
+                        <span class="priority-badge"
+                              style="background: @(task.PriorityColor)20; color: @task.PriorityColor; border-color: @(task.PriorityColor)40;">
+                            @task.PriorityLabel
+                        </span>
+                        @if (!string.IsNullOrEmpty(task.Category))
+                        {
+                            <span class="category-tag">@task.Category</span>
+                        }
+                    </div>
+                    @if (!string.IsNullOrEmpty(task.Description))
+                    {
+                        <p class="task-desc">@task.Description</p>
+                    }
+                    <div class="task-footer">
+                        <span class="date-label">@task.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")</span>
+                        @if (task.DueDate.HasValue)
+                        {
+                            var daysLeft = (task.DueDate.Value - DateTime.UtcNow).Days;
+                            var dueText = daysLeft < 0 ? $"{Math.Abs(daysLeft)}d overdue" :
+                                          daysLeft == 0 ? "Due today" :
+                                          daysLeft == 1 ? "Due tomorrow" : $"{daysLeft}d left";
+                            <span class="due-badge @(task.IsOverdue ? "overdue" : "")">@dueText</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else if (ViewBag.Error == null)
+{
+    <div class="empty-state">
+        <div class="empty-icon">📝</div>
+        <h3>No tasks found</h3>
+        <p>Create tasks from the Angular app or via the API!</p>
+    </div>
+}

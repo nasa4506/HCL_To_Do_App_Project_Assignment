@@ -1,8 +1,10 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="hero">
+    <div class="hero-icon">✦</div>
+    <h1>TaskFlow</h1>
+    <p>A modern, full-stack task management system built with .NET Core and Angular — now also available as a server-rendered MVC client.</p>
+    <a asp-controller="Tasks" asp-action="Index" class="hero-btn">View Tasks →</a>
 </div>
